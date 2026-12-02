@@ -1,12 +1,30 @@
+# Pipeline de Integracao Continua (CI) — API de Monitoramento de Maquinas
+#
+# O que ele faz, a cada alteracao enviada ao repositorio:
+#   1. baixa o codigo-fonte;
+#   2. configura o ambiente Java 21;
+#   3. baixa as dependencias com o Maven;
+#   4. compila a aplicacao;
+#   5. executa os testes automatizados (JUnit 5 + MockMvc);
+#   6. publica o .jar gerado como artefato do GitHub Actions.
+#
+# Os passos 3, 4 e 5 acontecem no mesmo comando: "mvn clean package" resolve
+# as dependencias, compila e roda os testes antes de empacotar. Se um teste
+# falhar, o empacotamento nao acontece e o workflow fica vermelho — e esse e o
+# ponto do CI: o erro aparece no push, nao na apresentacao.
 
 name: CI - Build e Testes
 
-# Dispara automaticamente em push e em pull request para main e develop.
+# Dispara automaticamente em push e em pull request para master — o nome do
+# branch aqui tem que ser exatamente o do repositorio, senao nada executa.
+# workflow_dispatch adiciona o botao "Run workflow" na aba Actions, para rodar
+# a pipeline sob demanda sem precisar de um commit novo.
 on:
   push:
-    branches: [main, develop]
+    branches: [master]
   pull_request:
-    branches: [main, develop]
+    branches: [master]
+  workflow_dispatch:
 
 jobs:
   build:
